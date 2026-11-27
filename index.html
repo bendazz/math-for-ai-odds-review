@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weighing the Evidence · Bayes Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#16140f;color:#f3eee2;font-family:'Outfit',system-ui,sans-serif;overflow-x:hidden}
+  .hero{position:relative;max-width:980px;margin:0 auto;padding:70px 28px 30px}
+  .scale{position:absolute;right:30px;top:40px;width:280px;height:200px;pointer-events:none;opacity:.9}
+  .k{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#b7ad97;font-weight:600}
+  h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(44px,7vw,80px);line-height:.95;margin:12px 0 16px;max-width:9em}
+  .sub{font-size:19px;line-height:1.55;color:#cfc6b2;max-width:560px;margin:0}
+  .list{max-width:980px;margin:0 auto;padding:20px 28px 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+  .card{display:block;text-decoration:none;color:inherit;background:#221f18;border:1px solid #3a3426;border-radius:18px;padding:20px 22px;transition:transform .15s,border-color .15s}
+  .card:hover{transform:translateY(-3px);border-color:#e0a63a}
+  .card .n{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#e0a63a;font-weight:700}
+  .card h2{font-family:'Fraunces',serif;font-size:26px;margin:6px 0 8px}
+  .card p{margin:0;color:#b7ad97;line-height:1.45;font-size:15px}
+  .card svg{display:block;margin-bottom:12px}
+  @media (max-width:760px){.scale{display:none}}
+</style>
+</head>
+<body>
+  <div class="hero">
+    <svg class="scale" viewBox="0 0 280 200" aria-hidden="true"><path d="M140 30 V170 M100 178 H180" stroke="#e0a63a" stroke-width="6" stroke-linecap="round"/><g transform="rotate(-9 140 40)"><path d="M40 40 H240" stroke="#e0a63a" stroke-width="6" stroke-linecap="round"/><path d="M40 40 L15 100 H65 Z M240 40 L215 100 H265 Z" fill="none" stroke="#e0a63a" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="100" width="56" height="10" rx="5" fill="#2bb3a0"/><rect x="212" y="100" width="56" height="10" rx="5" fill="#e86b5a"/></g><circle cx="140" cy="30" r="9" fill="#e0a63a"/></svg>
+    <div class="k">CIS-170 · Graduate section · Bayesian updating, part 2</div>
+    <h1>Weighing the Evidence</h1>
+    <p class="sub">Odds instead of probabilities: for compared with against. Then every new clue just multiplies the odds.</p>
+  </div>
+  <div class="list">
+    <a class="card" href="episodes/prob-odds.html">
+      <svg width="140" height="70" viewBox="0 0 140 70" aria-hidden="true"><rect x="6" y="20" width="96" height="26" rx="4" fill="#2bb3a0"/><rect x="102" y="20" width="32" height="26" rx="4" fill="#e86b5a"/><text x="54" y="38" text-anchor="middle" font-size="13" fill="#fff" font-family="monospace">3</text><text x="118" y="38" text-anchor="middle" font-size="13" fill="#fff" font-family="monospace">1</text><text x="70" y="64" text-anchor="middle" font-size="12" fill="#b7ad97" font-family="monospace">P = 3/4 ⇄ odds 3 : 1</text></svg>
+      <div class="n">Episode 1</div>
+      <h2>Probability ⇄ Odds</h2>
+      <p>On the board: turn a probability into odds, P ÷ (1 − P), and turn odds a : b back into a probability, a ÷ (a + b).</p>
+    </a>
+    <a class="card" href="episodes/odds-form.html">
+      <svg width="140" height="70" viewBox="0 0 140 70" aria-hidden="true"><text x="70" y="24" text-anchor="middle" font-size="13" fill="#ffd877" font-family="monospace">posterior odds</text><text x="70" y="44" text-anchor="middle" font-size="13" fill="#f3eee2" font-family="monospace">= LR × prior odds</text><text x="70" y="64" text-anchor="middle" font-size="12" fill="#b7ad97" font-family="monospace">3 × 1 = 3 : 1</text></svg>
+      <div class="n">Episode 2</div>
+      <h2>The Odds Form of Bayes' Rule</h2>
+      <p>On the board: write Bayes' rule for both stories, divide, watch P(E) cancel. Posterior odds = likelihood ratio × prior odds.</p>
+    </a>
+    <a class="card" href="episodes/clue-after-clue.html">
+      <svg width="140" height="70" viewBox="0 0 140 70" aria-hidden="true" font-family="monospace" font-size="12"><text x="10" y="16" fill="#b7ad97">prior  ×LR  post</text><text x="18" y="34" fill="#f3eee2">1</text><text x="58" y="34" fill="#c9b2ff">3</text><text x="100" y="34" fill="#ffd877">3</text><text x="18" y="52" fill="#f3eee2">3</text><text x="54" y="52" fill="#c9b2ff">1/3</text><text x="100" y="52" fill="#ffd877">1</text><path d="M96 38 L26 44" stroke="#ffd877" stroke-width="1.2" stroke-dasharray="3 2"/><text x="18" y="68" fill="#f3eee2">1</text><text x="58" y="68" fill="#c9b2ff">3</text><text x="100" y="68" fill="#ffd877">3</text></svg>
+      <div class="n">Episode 3</div>
+      <h2>Clue After Clue</h2>
+      <p>A table of prior, likelihood ratio, posterior. Each posterior becomes the next prior. Five marbles, then a coin that gets ruled out.</p>
+    </a>
+    <a class="card" href="episodes/head-start.html">
+      <svg width="140" height="70" viewBox="0 0 140 70" aria-hidden="true"><rect x="10" y="14" width="22" height="30" rx="4" fill="#2bb3a0"/><rect x="40" y="14" width="22" height="30" rx="4" fill="#e86b5a"/><rect x="70" y="14" width="22" height="30" rx="4" fill="#e86b5a"/><rect x="100" y="14" width="22" height="30" rx="4" fill="#e86b5a"/><text x="70" y="64" text-anchor="middle" font-size="12" fill="#b7ad97" font-family="monospace">prior 1/3 × 3 = 1</text></svg>
+      <div class="n">Episode 4</div>
+      <h2>A Head Start</h2>
+      <p>Uneven priors in the same table: a box of four bags, a screening test at a clinic vs. the public, and a second test.</p>
+    </a>
+    <a class="card" href="episodes/practice.html">
+      <svg width="120" height="70" viewBox="0 0 120 70" aria-hidden="true"><rect x="6" y="8" width="108" height="54" rx="6" fill="#22352c" stroke="#6b4a2b" stroke-width="4"/><text x="16" y="30" font-size="12" fill="#f3f0e4" font-family="cursive">prior × LR</text><text x="16" y="50" font-size="12" fill="#ffd877" font-family="cursive">= posterior</text></svg>
+      <div class="n">Practice</div>
+      <h2>Weigh It Yourself</h2>
+      <p>Eight problems from deck 14's "Try these": more bags, runs of marbles, evidence that says nothing, uneven priors, a test with both results, and working backward.</p>
+    </a>
+<!-- NEXT CARD -->
+  </div>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odds Form of Bayes · Weighing the Evidence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Outfit:wght@400;600;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#efe9dc; --card:#fffaf0; --ink:#2a251b; --soft:#6f6654; --line:#ddd3bf; --accent:#c98a17;
+  --board:#22352c; --chalk:#f3f0e4; --for:#7fe0cf; --against:#ff9d8f; --gold:#ffd877;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'Outfit',system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+.app{display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 28px}
+header a{color:var(--soft);text-decoration:none;font-weight:600}
+header a:hover{color:var(--ink)}
+.ep{font-weight:700;color:var(--soft);font-size:15px}
+.ep b{color:var(--accent)}
+
+.panel{display:flex;align-items:center;justify-content:center;padding:6px 28px;min-height:0}
+.scene{display:none;width:100%;max-width:1060px}
+.scene.active{display:block;animation:fadeIn .45s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:10px}
+
+/* ---------- chalkboard ---------- */
+.board{background:var(--board);border:10px solid #6b4a2b;border-radius:8px;padding:16px 28px 14px;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.45),0 10px 30px rgba(0,0,0,.2);
+  font-family:'Kalam',cursive;color:var(--chalk)}
+.bl{font-size:clamp(18px,1.8vw,26px);margin:6px 0;white-space:nowrap}
+.ind{padding-left:1.6em}
+.ind2{padding-left:4.2em}
+.aside{font-size:.64em;color:rgba(243,240,228,.75);margin-left:12px}
+.kf{color:var(--for)} .ka{color:var(--against)} .kg{color:var(--gold)}
+.sep{border-top:2px dashed rgba(243,240,228,.3);margin:10px 0}
+.box{display:inline-block;border:2.5px solid var(--gold);border-radius:8px;padding:2px 12px;color:var(--gold)}
+.bfrac{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.05;font-size:.82em;margin:0 4px;text-align:center}
+.bfrac>span:first-child{border-bottom:2px solid currentColor;padding:0 6px 3px}
+.bfrac>span:last-child{padding:3px 6px 0}
+.circ{display:inline-block;border:3px solid var(--gold);border-radius:50%;padding:0 12px;transform:rotate(-4deg);color:var(--gold)}
+.warn{color:var(--against)}
+.x{text-decoration:line-through;text-decoration-color:#ff7a6b;text-decoration-thickness:3px}
+.kl{color:#c9b2ff}
+.lab{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px}
+.lab small{font-size:.58em;margin-top:4px;letter-spacing:.02em}
+/* chalk "for | against" bar */
+.cbar{display:inline-flex;vertical-align:middle;height:1.05em;margin-left:16px;border:2px solid rgba(243,240,228,.7);border-radius:4px;overflow:hidden}
+.cbar span{display:inline-block;width:1.5em;height:100%}
+.cbar .f{background:rgba(127,224,207,.75);border-right:2px solid rgba(34,53,44,.9)}
+.cbar .a{background:rgba(255,157,143,.75);border-right:2px solid rgba(34,53,44,.9)}
+.cbar span:last-child{border-right:none}
+.rv{opacity:0;transform:translateY(5px);transition:opacity .45s,transform .45s}
+.rv.on{opacity:1;transform:none}
+.cap{margin-top:12px;font-size:clamp(15px,1.35vw,19px);line-height:1.45;color:var(--soft);min-height:3.2em}
+.cap b{color:var(--ink)}
+
+footer{display:flex;justify-content:center;align-items:center;gap:22px;padding:10px 28px 16px}
+.nav{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 22px;font-weight:700;font-size:16px}
+.nav:disabled{opacity:.35;cursor:default}
+.nav.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.dots{display:flex;gap:9px}
+.dotn{width:10px;height:10px;border-radius:50%;background:var(--line);border:none;padding:0}
+.dotn.on{background:var(--accent);transform:scale(1.3)}
+
+@media (max-width:860px){
+  body{overflow:auto}
+  .app{display:block;height:auto}
+  header{padding:10px 16px}
+  .ep{display:none}
+  .panel{padding:10px 16px 20px}
+  footer{position:sticky;bottom:0;background:rgba(239,233,220,.96);gap:12px;padding:10px}
+  .bl{white-space:normal}
+  .board{padding:10px;border-width:7px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <a href="../index.html">← All episodes</a>
+    <div class="ep">Episode 2 · <b>The Odds Form of Bayes' Rule</b></div>
+    <span></span>
+  </header>
+
+  <main class="panel">
+    <!-- Part 1: derivation -->
+    <section class="scene">
+      <div class="kicker">Part 1 · Deriving it from Bayes' rule</div>
+      <div class="board">
+        <div class="bl rv" data-s="1">two stories: &nbsp;<span class="kf">H</span> &nbsp;or&nbsp; <span class="ka">Hᶜ</span>. &nbsp;&nbsp;what we saw: &nbsp;E</div>
+        <div class="bl rv" data-s="2">Bayes' rule for each: &nbsp;&nbsp;<span class="kf">P(H | E)</span> = <span class="bfrac"><span>P(E | H) · P(H)</span><span>P(E)</span></span> &nbsp;&nbsp;&nbsp; <span class="ka">P(Hᶜ | E)</span> = <span class="bfrac"><span>P(E | Hᶜ) · P(Hᶜ)</span><span>P(E)</span></span></div>
+        <div class="bl rv" data-s="3">divide the first by the second: &nbsp;&nbsp;<span class="bfrac"><span><span class="kf">P(H | E)</span></span><span><span class="ka">P(Hᶜ | E)</span></span></span> = <span class="bfrac"><span>P(E | H) · P(H)</span><span><span class="x">P(E)</span></span></span> ÷ <span class="bfrac"><span>P(E | Hᶜ) · P(Hᶜ)</span><span><span class="x">P(E)</span></span></span></div>
+        <div class="bl rv ind2" data-s="4" style="padding-left:12.6em">= <span class="bfrac"><span>P(E | H) · P(H)</span><span>P(E | Hᶜ) · P(Hᶜ)</span></span><span class="aside">the bottom P(E) cancels!</span></div>
+        <div class="bl rv ind2" data-s="5" style="padding-left:12.6em">= <span class="bfrac"><span>P(E | H)</span><span>P(E | Hᶜ)</span></span> × <span class="bfrac"><span>P(H)</span><span>P(Hᶜ)</span></span></div>
+        <div class="sep rv" data-s="6"></div>
+        <div class="bl rv" data-s="6" style="text-align:center"><span class="lab"><span class="bfrac"><span><span class="kf">P(H | E)</span></span><span><span class="ka">P(Hᶜ | E)</span></span></span><small class="kg">posterior odds</small></span> = <span class="lab"><span class="bfrac"><span>P(E | H)</span><span>P(E | Hᶜ)</span></span><small class="kl">likelihood ratio</small></span> × <span class="lab"><span class="bfrac"><span>P(H)</span><span>P(Hᶜ)</span></span><small class="kf">prior odds</small></span></div>
+        <div class="bl rv" data-s="7" style="text-align:center;margin-top:12px"><span class="box">posterior odds = likelihood ratio × prior odds</span></div>
+      </div>
+      <div class="cap" id="cap0"></div>
+    </section>
+
+    <!-- Part 2: use it -->
+    <section class="scene">
+      <div class="kicker">Part 2 · Using it: which bag is it?</div>
+      <div class="board">
+        <div class="bl rv" data-s="1">Bag A: 3 black, 1 white. &nbsp;Bag B: 1 black, 3 white. &nbsp;Coin picks a bag. &nbsp;We draw <b>black</b>.</div>
+        <div class="bl rv ind" data-s="1">have: &nbsp;<span class="kf">P(A) = 1/2</span> &nbsp; <span class="ka">P(B) = 1/2</span> &nbsp;&nbsp; <span class="kf">P(black | A) = 3/4</span> &nbsp; <span class="ka">P(black | B) = 1/4</span></div>
+        <div class="sep rv" data-s="2"></div>
+        <div class="bl rv" data-s="2">prior odds = <span class="bfrac"><span>1/2</span><span>1/2</span></span> = 1 &nbsp;&nbsp;<span class="aside">1 : 1, even before the draw</span></div>
+        <div class="bl rv" data-s="3">likelihood ratio = <span class="bfrac"><span>3/4</span><span>1/4</span></span> = 3 &nbsp;&nbsp;<span class="aside">black is 3 times as likely from Bag A</span></div>
+        <div class="bl rv" data-s="4">posterior odds = 3 × 1 = 3 &nbsp;→&nbsp; <span class="circ">3 : 1</span> for Bag A</div>
+        <div class="bl rv" data-s="5">back to probability: &nbsp;P(A | black) = <span class="bfrac"><span>3</span><span>3 + 1</span></span> = <span class="circ">3/4</span><span class="aside">Episode 1's a ÷ (a + b)</span></div>
+        <div class="sep rv" data-s="6"></div>
+        <div class="bl rv" data-s="6"><span class="kg">check with the old way:</span> &nbsp;P(black) = <span class="bfrac"><span>3</span><span>4</span></span>·<span class="bfrac"><span>1</span><span>2</span></span> + <span class="bfrac"><span>1</span><span>4</span></span>·<span class="bfrac"><span>1</span><span>2</span></span> = <span class="bfrac"><span>3</span><span>8</span></span> + <span class="bfrac"><span>1</span><span>8</span></span> = <span class="bfrac"><span>1</span><span>2</span></span></div>
+        <div class="bl rv" data-s="6" style="padding-left:7.6em">P(A | black) = <span class="bfrac"><span>3/8</span><span>1/2</span></span> = 3/4 ✓ &nbsp;&nbsp;<span class="aside">the odds form never needed P(black)</span></div>
+      </div>
+      <div class="cap" id="cap1"></div>
+    </section>
+  </main>
+
+  <footer>
+    <button class="nav" id="backBtn">← Back</button>
+    <div class="dots" id="dotsNav"></div>
+    <button class="nav primary" id="nextBtn">Next step →</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const CAPS = [
+    [
+      "Bayes' rule finds one probability at a time. Here we'll compare two stories at once, and something nice happens to the hard part. Click <b>Next step</b>.",
+      "<b>Step 1.</b> H is a story (a hypothesis), Hᶜ is the other story, and E is the evidence, what we actually saw.",
+      "<b>Step 2.</b> Write Bayes' rule twice, once for each story. Both use the same evidence, so both have the same bottom, P(E).",
+      "<b>Step 3.</b> Divide the left sides and divide the right sides. Equal things divided by equal things stay equal. The left side is P ÷ (1 − P): the odds of H after seeing E.",
+      "<b>Step 4.</b> Both fractions on the right have P(E) on the bottom, so it cancels. That was the hard part of Bayes' rule, the \"add up every way\" bottom. In the odds form it's gone.",
+      "<b>Step 5.</b> A product over a product splits into two fractions multiplied together, the way (2 × 3)/(5 × 7) = (2/5) × (3/7).",
+      "<b>Step 6 · Name the pieces.</b> Prior odds: how the stories compared <b>before</b> the evidence. Likelihood ratio: how much more the first story expected what we saw. Posterior odds: how they compare <b>after</b>.",
+      "<b>Step 7.</b> Evidence <b>multiplies</b> the odds. A likelihood ratio above 1 pushes toward H; below 1 pushes toward Hᶜ; exactly 1 means the evidence tells you nothing."
+    ],
+    [
+      "Deck 14, Problem 3. H = your friend chose Bag A, Hᶜ = Bag B, E = you drew black.",
+      "<b>Step 1.</b> What we have, same as any Bayes problem.",
+      "<b>Step 2 · Prior odds.</b> A fair coin chose the bag, so before the draw the bags are even: 1 : 1.",
+      "<b>Step 3 · Likelihood ratio.</b> How much more Bag A expected a black marble than Bag B did: 3/4 against 1/4, so 3.",
+      "<b>Step 4 · Posterior odds.</b> Multiply: 3 × 1 = 3. After the draw it's 3 : 1 for Bag A.",
+      "<b>Step 5.</b> Turn the odds back into a probability with Episode 1's rule: 3 out of 3 + 1.",
+      "<b>Step 6.</b> The have → bottom → Bayes' rule method gives the same 3/4. The odds form gets there without ever computing the bottom."
+    ]
+  ];
+  const scenes = [...document.querySelectorAll('.scene')];
+  const RV = scenes.map(sc => [...sc.querySelectorAll('.rv')]);
+  const MAX = RV.map(list => Math.max(...list.map(el => +el.dataset.s)));
+  let cur = 0, step = 0;
+
+  scenes.forEach((_, i) => {
+    const d = document.createElement('button'); d.className = 'dotn'; d.setAttribute('aria-label', 'Part ' + (i + 1));
+    d.onclick = () => go(i, false); $('dotsNav').appendChild(d);
+  });
+  function setStep(s) {
+    step = s;
+    RV[cur].forEach(el => el.classList.toggle('on', +el.dataset.s <= s));
+    $('cap' + cur).innerHTML = CAPS[cur][s];
+    $('backBtn').disabled = cur === 0 && s === 0;
+    $('nextBtn').disabled = cur === scenes.length - 1 && s === MAX[cur];
+    $('nextBtn').textContent = s < MAX[cur] ? 'Next step →' : 'Next →';
+  }
+  function go(i, fromBack) {
+    cur = i;
+    scenes.forEach((sc, j) => sc.classList.toggle('active', j === i));
+    [...$('dotsNav').children].forEach((d, j) => d.classList.toggle('on', j === i));
+    setStep(fromBack ? MAX[i] : 0);
+  }
+  function next() {
+    if (step < MAX[cur]) return setStep(step + 1);
+    if (cur < scenes.length - 1) go(cur + 1, false);
+  }
+  function back() {
+    if (step > 0) return setStep(step - 1);
+    if (cur > 0) go(cur - 1, true);
+  }
+  $('nextBtn').onclick = next; $('backBtn').onclick = back;
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); back(); }
+  });
+  go(0, false);
+})();
+</script>
+</body>
+</html>

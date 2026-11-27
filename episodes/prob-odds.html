@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability ⇄ Odds · Weighing the Evidence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Outfit:wght@400;600;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#efe9dc; --card:#fffaf0; --ink:#2a251b; --soft:#6f6654; --line:#ddd3bf; --accent:#c98a17;
+  --board:#22352c; --chalk:#f3f0e4; --for:#7fe0cf; --against:#ff9d8f; --gold:#ffd877;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'Outfit',system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+.app{display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 28px}
+header a{color:var(--soft);text-decoration:none;font-weight:600}
+header a:hover{color:var(--ink)}
+.ep{font-weight:700;color:var(--soft);font-size:15px}
+.ep b{color:var(--accent)}
+
+.panel{display:flex;align-items:center;justify-content:center;padding:6px 28px;min-height:0}
+.scene{display:none;width:100%;max-width:1060px}
+.scene.active{display:block;animation:fadeIn .45s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:10px}
+
+/* ---------- chalkboard ---------- */
+.board{background:var(--board);border:10px solid #6b4a2b;border-radius:8px;padding:16px 28px 14px;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.45),0 10px 30px rgba(0,0,0,.2);
+  font-family:'Kalam',cursive;color:var(--chalk)}
+.bl{font-size:clamp(18px,1.8vw,26px);margin:6px 0;white-space:nowrap}
+.ind{padding-left:1.6em}
+.ind2{padding-left:4.2em}
+.aside{font-size:.64em;color:rgba(243,240,228,.75);margin-left:12px}
+.kf{color:var(--for)} .ka{color:var(--against)} .kg{color:var(--gold)}
+.sep{border-top:2px dashed rgba(243,240,228,.3);margin:10px 0}
+.box{display:inline-block;border:2.5px solid var(--gold);border-radius:8px;padding:2px 12px;color:var(--gold)}
+.bfrac{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.05;font-size:.82em;margin:0 4px;text-align:center}
+.bfrac>span:first-child{border-bottom:2px solid currentColor;padding:0 6px 3px}
+.bfrac>span:last-child{padding:3px 6px 0}
+.circ{display:inline-block;border:3px solid var(--gold);border-radius:50%;padding:0 12px;transform:rotate(-4deg);color:var(--gold)}
+.warn{color:var(--against)}
+/* chalk "for | against" bar */
+.cbar{display:inline-flex;vertical-align:middle;height:1.05em;margin-left:16px;border:2px solid rgba(243,240,228,.7);border-radius:4px;overflow:hidden}
+.cbar span{display:inline-block;width:1.5em;height:100%}
+.cbar .f{background:rgba(127,224,207,.75);border-right:2px solid rgba(34,53,44,.9)}
+.cbar .a{background:rgba(255,157,143,.75);border-right:2px solid rgba(34,53,44,.9)}
+.cbar span:last-child{border-right:none}
+.rv{opacity:0;transform:translateY(5px);transition:opacity .45s,transform .45s}
+.rv.on{opacity:1;transform:none}
+.cap{margin-top:12px;font-size:clamp(15px,1.35vw,19px);line-height:1.45;color:var(--soft);min-height:3.2em}
+.cap b{color:var(--ink)}
+
+footer{display:flex;justify-content:center;align-items:center;gap:22px;padding:10px 28px 16px}
+.nav{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 22px;font-weight:700;font-size:16px}
+.nav:disabled{opacity:.35;cursor:default}
+.nav.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.dots{display:flex;gap:9px}
+.dotn{width:10px;height:10px;border-radius:50%;background:var(--line);border:none;padding:0}
+.dotn.on{background:var(--accent);transform:scale(1.3)}
+
+@media (max-width:860px){
+  body{overflow:auto}
+  .app{display:block;height:auto}
+  header{padding:10px 16px}
+  .ep{display:none}
+  .panel{padding:10px 16px 20px}
+  footer{position:sticky;bottom:0;background:rgba(239,233,220,.96);gap:12px;padding:10px}
+  .bl{white-space:normal}
+  .board{padding:10px;border-width:7px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <a href="../index.html">← All episodes</a>
+    <div class="ep">Episode 1 · <b>Probability ⇄ Odds</b></div>
+    <span></span>
+  </header>
+
+  <main class="panel">
+    <!-- Part 1: probability to odds -->
+    <section class="scene">
+      <div class="kicker">Part 1 · From probability to odds</div>
+      <div class="board">
+        <div class="bl rv" data-s="1">odds compare the two sides: &nbsp;<span class="kf">for</span> &nbsp;vs.&nbsp; <span class="ka">against</span></div>
+        <div class="bl rv ind" data-s="1"><span class="box">odds(A) = <span class="bfrac"><span class="kf">P(A)</span><span class="ka">P(Aᶜ)</span></span> = <span class="bfrac"><span class="kf">P(A)</span><span class="ka">1 − P(A)</span></span></span></div>
+        <div class="sep rv" data-s="2"></div>
+        <div class="bl rv" data-s="2">bag: 3 black, 1 white &nbsp;&nbsp; <span class="kf">P(black) = 3/4</span> &nbsp; <span class="ka">P(not black) = 1/4</span><span class="cbar"><span class="f"></span><span class="f"></span><span class="f"></span><span class="a"></span></span></div>
+        <div class="bl rv ind" data-s="3">odds = <span class="bfrac"><span class="kf">3/4</span><span class="ka">1/4</span></span> = <span class="bfrac"><span>3</span><span>4</span></span> · <span class="bfrac"><span>4</span><span>1</span></span> = 3 &nbsp;→&nbsp; written <span class="circ">3 : 1</span><span class="aside">black is 3 times as likely as not</span></div>
+        <div class="sep rv" data-s="4"></div>
+        <div class="bl rv" data-s="4">80% chance of rain: &nbsp;odds = <span class="bfrac"><span class="kf">0.8</span><span class="ka">0.2</span></span> = 4 &nbsp;→&nbsp; <span class="circ">4 : 1</span><span class="aside">80 : 20 = 8 : 2 = 4 : 1, reduce like a fraction</span></div>
+        <div class="bl rv" data-s="5">P = 1/2: &nbsp;odds = <span class="bfrac"><span class="kf">1/2</span><span class="ka">1/2</span></span> = 1 &nbsp;→&nbsp; <span class="circ">1 : 1</span><span class="aside">"even odds"</span></div>
+        <div class="bl rv" data-s="5">P = 1/5: &nbsp;odds = <span class="bfrac"><span class="kf">1/5</span><span class="ka">4/5</span></span> = <span class="bfrac"><span>1</span><span>4</span></span> &nbsp;→&nbsp; <span class="circ">1 : 4</span><span class="aside">odds below 1: less likely than not</span></div>
+        <div class="sep rv" data-s="6"></div>
+        <div class="bl rv" data-s="6"><span class="kg">with counts, skip the fractions: &nbsp;odds = ways for : ways against</span></div>
+        <div class="bl rv ind" data-s="6">roll a 6 on a die: &nbsp;<span class="kf">1 way for</span>, <span class="ka">5 against</span> &nbsp;→&nbsp; <span class="circ">1 : 5</span><span class="aside">(the probability is 1/6)</span></div>
+      </div>
+      <div class="cap" id="cap0"></div>
+    </section>
+
+    <!-- Part 2: odds to probability -->
+    <section class="scene">
+      <div class="kicker">Part 2 · From odds back to probability</div>
+      <div class="board">
+        <div class="bl rv" data-s="1">odds <span class="kf">a</span> : <span class="ka">b</span> &nbsp;means &nbsp;<span class="kf">a chances for</span>, &nbsp;<span class="ka">b chances against</span></div>
+        <div class="bl rv ind" data-s="2">all the chances: &nbsp;<span class="kf">a</span> + <span class="ka">b</span> &nbsp;&nbsp;→&nbsp;&nbsp; <span class="box">P = <span class="bfrac"><span class="kf">a</span><span><span class="kf">a</span> + <span class="ka">b</span></span></span></span><span class="aside">the "for" side over both sides</span></div>
+        <div class="sep rv" data-s="3"></div>
+        <div class="bl rv" data-s="3">3 : 2 &nbsp;→&nbsp; P = <span class="bfrac"><span class="kf">3</span><span><span class="kf">3</span> + <span class="ka">2</span></span></span> = <span class="circ">3/5</span><span class="cbar"><span class="f"></span><span class="f"></span><span class="f"></span><span class="a"></span><span class="a"></span></span></div>
+        <div class="bl rv" data-s="4">9 : 1 &nbsp;→&nbsp; P = <span class="bfrac"><span>9</span><span>9 + 1</span></span> = <span class="circ">9/10</span> &nbsp;&nbsp;&nbsp; 1 : 1 &nbsp;→&nbsp; P = <span class="bfrac"><span>1</span><span>1 + 1</span></span> = <span class="circ">1/2</span></div>
+        <div class="bl rv" data-s="5">1 : 4 &nbsp;→&nbsp; P = <span class="bfrac"><span>1</span><span>1 + 4</span></span> = <span class="circ">1/5</span> &nbsp;&nbsp;<span class="warn">not 1/4!</span><span class="aside">the bottom is the total, 5</span></div>
+        <div class="sep rv" data-s="6"></div>
+        <div class="bl rv" data-s="6"><span class="kg">round trip:</span> &nbsp;P = 3/4 &nbsp;→&nbsp; odds 3 : 1 &nbsp;→&nbsp; P = <span class="bfrac"><span>3</span><span>3 + 1</span></span> = 3/4 ✓</div>
+        <div class="bl rv" data-s="6" style="padding-left:5.5em">P = 0.8 &nbsp;→&nbsp; odds 4 : 1 &nbsp;→&nbsp; P = <span class="bfrac"><span>4</span><span>4 + 1</span></span> = 4/5 = 0.8 ✓</div>
+      </div>
+      <div class="cap" id="cap1"></div>
+    </section>
+
+    <!-- Part 3: the algebra -->
+    <section class="scene">
+      <div class="kicker">Part 3 · Odds as one number, and the algebra behind the round trip</div>
+      <div class="board">
+        <div class="bl rv" data-s="1">odds as one number: &nbsp;3 : 1 is <span class="kg">o = 3</span>, &nbsp;&nbsp;1 : 4 is <span class="kg">o = 1/4</span>, &nbsp;&nbsp;3 : 2 is <span class="kg">o = 3/2</span></div>
+        <div class="sep rv" data-s="2"></div>
+        <div class="bl rv" data-s="2">start from the definition: &nbsp;o = <span class="bfrac"><span>P</span><span>1 − P</span></span></div>
+        <div class="bl rv ind2" data-s="3">multiply both sides by (1 − P): &nbsp;&nbsp;o − o·P = P</div>
+        <div class="bl rv ind2" data-s="4">add o·P to both sides: &nbsp;&nbsp;o = P + o·P = P(1 + o)</div>
+        <div class="bl rv ind2" data-s="5">divide by (1 + o): &nbsp;&nbsp;<span class="box">P = <span class="bfrac"><span>o</span><span>1 + o</span></span></span></div>
+        <div class="sep rv" data-s="6"></div>
+        <div class="bl rv" data-s="6">o = 3: &nbsp;P = <span class="bfrac"><span>3</span><span>1 + 3</span></span> = <span class="circ">3/4</span> &nbsp;&nbsp;&nbsp;&nbsp; o = 3/2: &nbsp;P = <span class="bfrac"><span>3/2</span><span>5/2</span></span> = <span class="circ">3/5</span><span class="aside">same answers as a ÷ (a + b)</span></div>
+        <div class="bl rv" data-s="7"><span class="kg">P lives between 0 and 1. &nbsp;Odds run from 0 up to as big as you like.</span></div>
+      </div>
+      <div class="cap" id="cap2"></div>
+    </section>
+  </main>
+
+  <footer>
+    <button class="nav" id="backBtn">← Back</button>
+    <div class="dots" id="dotsNav"></div>
+    <button class="nav primary" id="nextBtn">Next step →</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const CAPS = [
+    [
+      "A probability says <b>how many out of everything</b>. Odds say <b>how many for, compared with how many against</b>. Click <b>Next step</b>.",
+      "<b>Step 1.</b> Odds divide the chance it happens by the chance it doesn't. Aᶜ (\"not A\") has probability 1 − P(A).",
+      "<b>Step 2.</b> A bag with 3 black marbles and 1 white. Three of four chances are for black, one is against.",
+      "<b>Step 3.</b> Divide. The 4s cancel, leaving 3. We write it <b>3 : 1</b>, said \"three to one.\" As a single number it's just 3.",
+      "<b>Step 4.</b> Decimals work the same way. Think of 80 chances for and 20 against: 80 : 20 reduces to 4 : 1.",
+      "<b>Step 5.</b> A coin flip is 1 : 1, \"even odds.\" Odds above 1 mean more likely than not; odds below 1 mean less likely than not.",
+      "<b>Step 6 · Shortcut.</b> When you can count the ways, odds are just the ways for against the ways against. No fractions needed."
+    ],
+    [
+      "Now go the other way: you're told the odds and want the probability.",
+      "<b>Step 1.</b> Read odds a : b as a chances for and b against, all equally likely.",
+      "<b>Step 2.</b> So there are a + b chances in all, and a of them are for. The probability is the \"for\" side over the total.",
+      "<b>Step 3.</b> 3 : 2 is five chances in all, three for: <b>3/5</b>.",
+      "<b>Step 4.</b> Large odds give probabilities near 1. Even odds give 1/2.",
+      "<b>Step 5 · The classic mistake.</b> Odds of 1 : 4 is <b>not</b> a probability of 1/4. Add both sides to get the total: 1/5.",
+      "<b>Step 6.</b> The two rules undo each other. Go from probability to odds and back, and you land where you started."
+    ],
+    [
+      "Why do the two rules undo each other? Write the odds as a single number o and do a little algebra.",
+      "<b>Step 1.</b> Odds a : b as one number is a ÷ b. This is the form we'll use when we start multiplying odds.",
+      "<b>Step 2.</b> The definition from Part 1, with o for the odds and P for the probability.",
+      "<b>Step 3.</b> Clear the fraction.",
+      "<b>Step 4.</b> Gather the P terms on one side and factor out P.",
+      "<b>Step 5.</b> Solve for P. This is the odds-to-probability rule in one-number form.",
+      "<b>Step 6.</b> Check it against Part 2. It gives the same answers as a ÷ (a + b).",
+      "<b>Step 7.</b> That's why odds will be handy: when we multiply odds by evidence, we never have to worry about going past 1."
+    ]
+  ];
+  const scenes = [...document.querySelectorAll('.scene')];
+  const RV = scenes.map(sc => [...sc.querySelectorAll('.rv')]);
+  const MAX = RV.map(list => Math.max(...list.map(el => +el.dataset.s)));
+  let cur = 0, step = 0;
+
+  scenes.forEach((_, i) => {
+    const d = document.createElement('button'); d.className = 'dotn'; d.setAttribute('aria-label', 'Part ' + (i + 1));
+    d.onclick = () => go(i, false); $('dotsNav').appendChild(d);
+  });
+  function setStep(s) {
+    step = s;
+    RV[cur].forEach(el => el.classList.toggle('on', +el.dataset.s <= s));
+    $('cap' + cur).innerHTML = CAPS[cur][s];
+    $('backBtn').disabled = cur === 0 && s === 0;
+    $('nextBtn').disabled = cur === scenes.length - 1 && s === MAX[cur];
+    $('nextBtn').textContent = s < MAX[cur] ? 'Next step →' : 'Next →';
+  }
+  function go(i, fromBack) {
+    cur = i;
+    scenes.forEach((sc, j) => sc.classList.toggle('active', j === i));
+    [...$('dotsNav').children].forEach((d, j) => d.classList.toggle('on', j === i));
+    setStep(fromBack ? MAX[i] : 0);
+  }
+  function next() {
+    if (step < MAX[cur]) return setStep(step + 1);
+    if (cur < scenes.length - 1) go(cur + 1, false);
+  }
+  function back() {
+    if (step > 0) return setStep(step - 1);
+    if (cur > 0) go(cur - 1, true);
+  }
+  $('nextBtn').onclick = next; $('backBtn').onclick = back;
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); back(); }
+  });
+  go(0, false);
+})();
+</script>
+</body>
+</html>

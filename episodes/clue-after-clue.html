@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clue After Clue · Weighing the Evidence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Outfit:wght@400;600;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#efe9dc; --card:#fffaf0; --ink:#2a251b; --soft:#6f6654; --line:#ddd3bf; --accent:#c98a17;
+  --board:#22352c; --chalk:#f3f0e4; --for:#7fe0cf; --against:#ff9d8f; --gold:#ffd877;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'Outfit',system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+.app{display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 28px}
+header a{color:var(--soft);text-decoration:none;font-weight:600}
+header a:hover{color:var(--ink)}
+.ep{font-weight:700;color:var(--soft);font-size:15px}
+.ep b{color:var(--accent)}
+
+.panel{display:flex;align-items:center;justify-content:center;padding:6px 28px;min-height:0}
+.scene{display:none;width:100%;max-width:1060px}
+.scene.active{display:block;animation:fadeIn .45s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:10px}
+
+/* ---------- chalkboard ---------- */
+.board{background:var(--board);border:10px solid #6b4a2b;border-radius:8px;padding:16px 28px 14px;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.45),0 10px 30px rgba(0,0,0,.2);
+  font-family:'Kalam',cursive;color:var(--chalk)}
+.bl{font-size:clamp(18px,1.8vw,26px);margin:6px 0;white-space:nowrap}
+.ind{padding-left:1.6em}
+.ind2{padding-left:4.2em}
+.aside{font-size:.64em;color:rgba(243,240,228,.75);margin-left:12px}
+.kf{color:var(--for)} .ka{color:var(--against)} .kg{color:var(--gold)}
+.sep{border-top:2px dashed rgba(243,240,228,.3);margin:10px 0}
+.box{display:inline-block;border:2.5px solid var(--gold);border-radius:8px;padding:2px 12px;color:var(--gold)}
+.bfrac{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.05;font-size:.82em;margin:0 4px;text-align:center}
+.bfrac>span:first-child{border-bottom:2px solid currentColor;padding:0 6px 3px}
+.bfrac>span:last-child{padding:3px 6px 0}
+.circ{display:inline-block;border:3px solid var(--gold);border-radius:50%;padding:0 12px;transform:rotate(-4deg);color:var(--gold)}
+.warn{color:var(--against)}
+.kl{color:#c9b2ff}
+table.ct{border-collapse:collapse;margin:8px 0 4px 1.2em;font-size:clamp(17px,1.7vw,24px)}
+.ct th{font-weight:400;font-size:.8em;color:rgba(243,240,228,.8);padding:2px 22px 6px;border-bottom:2px solid rgba(243,240,228,.6)}
+.ct td{padding:3px 22px;text-align:center;white-space:nowrap}
+.ct td.ev{text-align:left;padding-left:4px;color:rgba(243,240,228,.85)}
+.ct td+td,.ct th+th{border-left:2px solid rgba(243,240,228,.35)}
+.ct td.ev+td{border-left:2px solid rgba(243,240,228,.6)}
+.ct .pr{color:var(--chalk)} .ct .lr{color:#c9b2ff} .ct .po{color:var(--gold)}
+.ct td span{display:inline-block;border-radius:8px;padding:0 8px;transition:box-shadow .35s}
+.ct td span.glow{box-shadow:0 0 0 2.5px var(--gold)}
+.dk{color:#e9e4d6} .wt{color:#9aa39d}
+/* chalk "for | against" bar */
+.cbar{display:inline-flex;vertical-align:middle;height:1.05em;margin-left:16px;border:2px solid rgba(243,240,228,.7);border-radius:4px;overflow:hidden}
+.cbar span{display:inline-block;width:1.5em;height:100%}
+.cbar .f{background:rgba(127,224,207,.75);border-right:2px solid rgba(34,53,44,.9)}
+.cbar .a{background:rgba(255,157,143,.75);border-right:2px solid rgba(34,53,44,.9)}
+.cbar span:last-child{border-right:none}
+.rv{opacity:0;transform:translateY(5px);transition:opacity .45s,transform .45s}
+.rv.on{opacity:1;transform:none}
+.cap{margin-top:12px;font-size:clamp(15px,1.35vw,19px);line-height:1.45;color:var(--soft);min-height:3.2em}
+.cap b{color:var(--ink)}
+
+footer{display:flex;justify-content:center;align-items:center;gap:22px;padding:10px 28px 16px}
+.nav{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 22px;font-weight:700;font-size:16px}
+.nav:disabled{opacity:.35;cursor:default}
+.nav.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.dots{display:flex;gap:9px}
+.dotn{width:10px;height:10px;border-radius:50%;background:var(--line);border:none;padding:0}
+.dotn.on{background:var(--accent);transform:scale(1.3)}
+
+@media (max-width:860px){
+  body{overflow:auto}
+  .app{display:block;height:auto}
+  header{padding:10px 16px}
+  .ep{display:none}
+  .panel{padding:10px 16px 20px}
+  footer{position:sticky;bottom:0;background:rgba(239,233,220,.96);gap:12px;padding:10px}
+  .bl{white-space:normal}
+  .board{padding:10px;border-width:7px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <a href="../index.html">← All episodes</a>
+    <div class="ep">Episode 3 · <b>Clue After Clue</b></div>
+    <span></span>
+  </header>
+
+  <main class="panel">
+    <section class="scene" data-rows="5" data-start="3">
+      <div class="kicker">Part 1 · Five draws (deck 14, Problem 5)</div>
+      <div class="board">
+        <div class="bl rv" data-s="1">Bag A: 3 black, 1 white. &nbsp;Bag B: 1 black, 3 white. &nbsp;Draw 5, putting each back.</div>
+        <div class="bl rv ind" data-s="1">likelihood ratio for <span class="dk">● black</span>: &nbsp;<span class="bfrac"><span>P(black | A)</span><span>P(black | B)</span></span> = <span class="bfrac"><span>3/4</span><span>1/4</span></span> = <span class="kl">3</span></div>
+        <div class="bl rv ind" data-s="2">likelihood ratio for <span class="wt">○ white</span>: &nbsp;<span class="bfrac"><span>P(white | A)</span><span>P(white | B)</span></span> = <span class="bfrac"><span>1/4</span><span>3/4</span></span> = <span class="kl">1/3</span></div>
+        <table class="ct"><tr class="rv" data-s="3"><th></th><th>prior odds</th><th>× likelihood ratio</th><th>= posterior odds</th></tr><tr><td class="ev rv" data-s="3"><span class="dk">●</span> black</td><td class="pr rv" data-s="3"><span data-carry="0">1</span></td><td class="lr rv" data-s="4"><span>3</span></td><td class="po rv" data-s="5"><span data-post="0">3</span></td></tr><tr><td class="ev rv" data-s="6"><span class="wt">○</span> white</td><td class="pr rv" data-s="6"><span data-carry="1">3</span></td><td class="lr rv" data-s="7"><span>1/3</span></td><td class="po rv" data-s="8"><span data-post="1">1</span></td></tr><tr><td class="ev rv" data-s="9"><span class="dk">●</span> black</td><td class="pr rv" data-s="9"><span data-carry="2">1</span></td><td class="lr rv" data-s="10"><span>3</span></td><td class="po rv" data-s="11"><span data-post="2">3</span></td></tr><tr><td class="ev rv" data-s="12"><span class="dk">●</span> black</td><td class="pr rv" data-s="12"><span data-carry="3">3</span></td><td class="lr rv" data-s="13"><span>3</span></td><td class="po rv" data-s="14"><span data-post="3">9</span></td></tr><tr><td class="ev rv" data-s="15"><span class="wt">○</span> white</td><td class="pr rv" data-s="15"><span data-carry="4">9</span></td><td class="lr rv" data-s="16"><span>1/3</span></td><td class="po rv" data-s="17"><span data-post="4">3</span></td></tr></table>
+        <div class="bl rv" data-s="18">odds 3 : 1 for Bag A &nbsp;→&nbsp; P(A) = <span class="bfrac"><span>3</span><span>3 + 1</span></span> = <span class="circ">3/4</span><span class="aside">any order: 3 · 3 · 3 · ⅓ · ⅓ = 3</span></div>
+      </div>
+      <div class="cap" id="cap0"></div>
+    </section>
+
+    <section class="scene" data-rows="3" data-start="3">
+      <div class="kicker">Part 2 · A fair coin and a two-headed coin</div>
+      <div class="board">
+        <div class="bl rv" data-s="1">Jar: a fair coin and a two-headed coin. Pick one at random, flip it 3 times.</div>
+        <div class="bl rv ind" data-s="1">story: two-headed (T) vs. fair (F) &nbsp;&nbsp; heads: &nbsp;<span class="bfrac"><span>P(heads | T)</span><span>P(heads | F)</span></span> = <span class="bfrac"><span>1</span><span>1/2</span></span> = <span class="kl">2</span></div>
+        <div class="bl rv ind" data-s="2" style="padding-left:12.4em">tails: &nbsp;<span class="bfrac"><span>P(tails | T)</span><span>P(tails | F)</span></span> = <span class="bfrac"><span>0</span><span>1/2</span></span> = <span class="kl">0</span></div>
+        <table class="ct"><tr class="rv" data-s="3"><th></th><th>prior odds</th><th>× likelihood ratio</th><th>= posterior odds</th></tr><tr><td class="ev rv" data-s="3">heads</td><td class="pr rv" data-s="3"><span data-carry="0">1</span></td><td class="lr rv" data-s="4"><span>2</span></td><td class="po rv" data-s="5"><span data-post="0">2</span></td></tr><tr><td class="ev rv" data-s="6">heads</td><td class="pr rv" data-s="6"><span data-carry="1">2</span></td><td class="lr rv" data-s="7"><span>2</span></td><td class="po rv" data-s="8"><span data-post="1">4</span></td></tr><tr><td class="ev rv" data-s="9">tails</td><td class="pr rv" data-s="9"><span data-carry="2">4</span></td><td class="lr rv" data-s="10"><span>0</span></td><td class="po rv" data-s="11"><span data-post="2">0</span></td></tr></table>
+        <div class="bl rv" data-s="12">after 1 heads: 2 : 1 → <span class="circ">2/3</span> &nbsp;&nbsp; after 2 heads: 4 : 1 → <span class="circ">4/5</span> &nbsp;&nbsp; after tails: 0 → <span class="circ">0</span></div>
+      </div>
+      <div class="cap" id="cap1"></div>
+    </section>
+  </main>
+
+  <footer>
+    <button class="nav" id="backBtn">← Back</button>
+    <div class="dots" id="dotsNav"></div>
+    <button class="nav primary" id="nextBtn">Next step →</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const ROWCAP = (ev, p, l, q, i, last) => [
+    i === 0 ? `<b>Row 1 · Prior.</b> Before any draws: the coin made the stories equally likely, 1/2 ÷ 1/2 = <b>1</b>.`
+            : `<b>Row ${i + 1} · Prior.</b> Last row's posterior, <b>${p}</b>, becomes this row's prior.`,
+    `<b>Row ${i + 1} · Likelihood ratio.</b> This clue is ${ev}, so the likelihood ratio is <b>${l}</b>.`,
+    `<b>Row ${i + 1} · Posterior.</b> Multiply: ${p} × ${l} = <b>${q}</b>.` + (last ? '' : ' That becomes the next prior.')
+  ];
+  const R1 = [['black','1','3','3'],['white','3','1/3','1'],['black','1','3','3'],['black','3','3','9'],['white','9','1/3','3']];
+  const R2 = [['heads','1','2','2'],['heads','2','2','4'],['tails','4','0','0']];
+  const CAPS = [
+    ["Your draws come out black, white, black, black, white. First work out the likelihood ratio for each kind of clue. Click <b>Next step</b>.",
+     "<b>Likelihoods first.</b> A black marble is 3 times as likely from Bag A as from Bag B.",
+     "<b>And white.</b> A white marble points the other way: 1/3, which favors Bag B.",
+     ...R1.flatMap((r, i) => ROWCAP(...r, i, i === R1.length - 1)),
+     "<b>Convert.</b> Final odds 3 : 1, so P(A) = 3/4. The order doesn't matter, because multiplication doesn't care about order: each white cancels a black, and one black is left over."],
+    ["Deck 14's coin problem. This time the stories are the two-headed coin (T) and the fair coin (F).",
+     "<b>Likelihoods first.</b> Heads is certain with the two-headed coin and 1/2 with the fair one: a ratio of 2.",
+     "<b>And tails.</b> The two-headed coin can't land tails, so the ratio is 0.",
+     ...R2.flatMap((r, i) => ROWCAP(...r, i, i === R2.length - 1)),
+     "<b>Convert each row.</b> 2 : 1 is 2/3, 4 : 1 is 4/5. One tails multiplies by 0: the two-headed story is ruled out completely, no matter how strong it looked."]
+  ];
+  const scenes = [...document.querySelectorAll('.scene')];
+  const RV = scenes.map(sc => [...sc.querySelectorAll('.rv')]);
+  const MAX = RV.map(list => Math.max(...list.map(el => +el.dataset.s)));
+  let cur = 0, step = 0;
+
+  scenes.forEach((_, i) => {
+    const d = document.createElement('button'); d.className = 'dotn'; d.setAttribute('aria-label', 'Part ' + (i + 1));
+    d.onclick = () => go(i, false); $('dotsNav').appendChild(d);
+  });
+  function setStep(s) {
+    step = s;
+    RV[cur].forEach(el => el.classList.toggle('on', +el.dataset.s <= s));
+    $('cap' + cur).innerHTML = CAPS[cur][s];
+    const sc = scenes[cur], st = +sc.dataset.start, n = +sc.dataset.rows;
+    sc.querySelectorAll('.glow').forEach(el => el.classList.remove('glow'));
+    const i = (s - st) / 3;
+    if (Number.isInteger(i) && i > 0 && i < n) {
+      sc.querySelector(`[data-post="${i - 1}"]`).classList.add('glow');
+      sc.querySelector(`[data-carry="${i}"]`).classList.add('glow');
+    }
+    if ((s - st) % 3 === 2 && s >= st && s < st + 3 * n) sc.querySelector(`[data-post="${(s - st - 2) / 3}"]`).classList.add('glow');
+    $('backBtn').disabled = cur === 0 && s === 0;
+    $('nextBtn').disabled = cur === scenes.length - 1 && s === MAX[cur];
+    $('nextBtn').textContent = s < MAX[cur] ? 'Next step →' : 'Next →';
+  }
+  function go(i, fromBack) {
+    cur = i;
+    scenes.forEach((sc, j) => sc.classList.toggle('active', j === i));
+    [...$('dotsNav').children].forEach((d, j) => d.classList.toggle('on', j === i));
+    setStep(fromBack ? MAX[i] : 0);
+  }
+  function next() {
+    if (step < MAX[cur]) return setStep(step + 1);
+    if (cur < scenes.length - 1) go(cur + 1, false);
+  }
+  function back() {
+    if (step > 0) return setStep(step - 1);
+    if (cur > 0) go(cur - 1, true);
+  }
+  $('nextBtn').onclick = next; $('backBtn').onclick = back;
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); back(); }
+  });
+  go(0, false);
+})();
+</script>
+</body>
+</html>

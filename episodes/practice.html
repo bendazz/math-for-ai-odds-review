@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice · Weighing the Evidence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Outfit:wght@400;600;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#efe9dc; --card:#fffaf0; --ink:#2a251b; --soft:#6f6654; --line:#ddd3bf; --accent:#c98a17;
+  --board:#22352c; --chalk:#f3f0e4; --gold:#ffd877;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'Outfit',system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);grid-template-rows:auto auto 1fr auto;height:100vh}
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:12px 28px}
+header a{color:var(--soft);text-decoration:none;font-weight:600}
+header a:hover{color:var(--ink)}
+.ep{font-weight:700;color:var(--soft);font-size:15px}
+.ep b{color:var(--accent)}
+.tabs{grid-column:1/-1;display:flex;gap:8px;justify-content:center;padding:0 28px 6px;flex-wrap:wrap}
+.tab{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;color:var(--soft)}
+.tab:hover{color:var(--ink);border-color:var(--soft)}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.left{display:flex;align-items:center;padding:10px 12px 10px 28px;min-height:0}
+.pcard{background:var(--card);border-radius:16px;box-shadow:0 0 0 1px var(--line),0 12px 30px rgba(42,37,27,.07);padding:22px 24px;width:100%;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pnum{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800}
+.pcard h1{font-family:'Fraunces',serif;font-size:clamp(24px,2.3vw,32px);margin:6px 0 4px;line-height:1.15}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--soft);background:var(--bg);border-radius:999px;padding:3px 10px;margin-bottom:14px}
+.stmt{font-family:'Fraunces',serif;font-weight:400;font-size:clamp(17px,1.5vw,21px);line-height:1.55;margin:0 0 16px}
+.stmt b{color:var(--accent)}
+.try{border-top:1px dashed var(--line);padding-top:12px;font-size:15px;color:var(--soft);line-height:1.5}
+.try b{color:var(--ink)}
+
+.right{display:flex;flex-direction:column;justify-content:center;padding:10px 36px 10px 14px;min-height:0}
+.board{background:var(--board);border:10px solid #6b4a2b;border-radius:8px;padding:14px 24px 12px;min-height:300px;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.45),0 10px 30px rgba(0,0,0,.2);
+  font-family:'Kalam',cursive;color:var(--chalk)}
+.bl{font-size:clamp(16px,1.55vw,23px);margin:5px 0;white-space:nowrap}
+.ind{padding-left:1.4em}
+.aside{font-size:.64em;color:rgba(243,240,228,.75);margin-left:10px}
+.kl{color:#c9b2ff} .kg{color:var(--gold)} .dk{color:#e9e4d6} .wt{color:#9aa39d} .warn{color:#ff9d8f}
+.bfrac{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.05;font-size:.82em;margin:0 3px;text-align:center}
+.bfrac>span:first-child{border-bottom:2px solid currentColor;padding:0 5px 2px}
+.bfrac>span:last-child{padding:2px 5px 0}
+.circ{display:inline-block;border:3px solid var(--gold);border-radius:50%;padding:0 10px;transform:rotate(-4deg);color:var(--gold)}
+table.ct{border-collapse:collapse;margin:6px 0 4px 1em;font-size:clamp(16px,1.5vw,22px)}
+.ct th{font-weight:400;font-size:.8em;color:rgba(243,240,228,.8);padding:2px 18px 5px;border-bottom:2px solid rgba(243,240,228,.6)}
+.ct td{padding:2px 18px;text-align:center;white-space:nowrap}
+.ct td.ev{text-align:left;padding-left:4px;color:rgba(243,240,228,.85)}
+.ct td+td,.ct th+th{border-left:2px solid rgba(243,240,228,.35)}
+.ct td.ev+td{border-left:2px solid rgba(243,240,228,.6)}
+.ct tr.gap td{border-top:2px dashed rgba(243,240,228,.3)}
+.ct .pr{color:var(--chalk)} .ct .lr{color:#c9b2ff} .ct .po{color:var(--gold)}
+.ct td span{display:inline-block;border-radius:8px;padding:0 8px;transition:box-shadow .35s}
+.ct td span.glow{box-shadow:0 0 0 2.5px var(--gold)}
+.rv{opacity:0;transform:translateY(5px);transition:opacity .45s,transform .45s}
+.rv.on{opacity:1;transform:none}
+.empty{font-size:clamp(17px,1.6vw,22px);color:rgba(243,240,228,.55);text-align:center;margin-top:90px}
+.cap{margin-top:12px;font-size:clamp(15px,1.3vw,18px);line-height:1.45;color:var(--soft);min-height:3.2em}
+.cap b{color:var(--ink)}
+
+footer{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:22px;padding:10px 28px 16px}
+.nav{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 22px;font-weight:700;font-size:16px}
+.nav:disabled{opacity:.35;cursor:default}
+.nav.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.prog{font-size:14px;color:var(--soft);font-weight:600;min-width:9em;text-align:center}
+
+@media (max-width:860px){
+  body{overflow:auto}
+  .app{display:block;height:auto}
+  header{padding:10px 16px}
+  .ep{display:none}
+  .left,.right{padding:10px 16px}
+  footer{position:sticky;bottom:0;background:rgba(239,233,220,.96);gap:12px;padding:10px}
+  .bl{white-space:normal}
+  .board{padding:10px;border-width:7px;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <a href="../index.html">← All episodes</a>
+    <div class="ep">Practice · <b>Weigh It Yourself</b></div>
+    <span></span>
+  </header>
+  <div class="tabs" id="tabs"></div>
+  <div class="left"><div class="pcard" id="pcard"></div></div>
+  <div class="right">
+    <div class="board" id="board"></div>
+    <div class="cap" id="cap"></div>
+  </div>
+  <footer>
+    <button class="nav" id="backBtn">← Back</button>
+    <span class="prog" id="prog"></span>
+    <button class="nav primary" id="nextBtn">Next step →</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const F = (a, b) => `<span class="bfrac"><span>${a}</span><span>${b}</span></span>`;
+  const C = x => `<span class="circ">${x}</span>`;
+  const L = x => `<span class="kl">${x}</span>`;
+  const G = x => `<span class="kg">${x}</span>`;
+  const BK = '<span class="dk">●</span> black', WH = '<span class="wt">○</span> white';
+  // board items: ['l', step, html, cls?]  or  ['t', [[label, prior, lr, post, step, carry, gap], ...]]
+  // a table row fills prior at step, likelihood ratio at step+1, posterior at step+2
+
+  const P = [
+    { title: 'Bags C and D', tag: 'Two separate games, same bags',
+      stmt: 'Bag C has <b>4 black and 1 white</b>. Bag D has <b>1 black and 4 white</b>. A coin flip picks one. (a) You draw <b>black</b>. What\'s P(Bag C)? (b) In a different game, you draw <b>white</b>. Now what\'s P(Bag C)?',
+      items: [
+        ['l', 1, 'likelihood ratio for ' + BK + ': &nbsp;' + F('4/5', '1/5') + ' = ' + L('4')],
+        ['l', 2, 'likelihood ratio for ' + WH + ': &nbsp;' + F('1/5', '4/5') + ' = ' + L('1/4')],
+        ['l', 3, 'prior: coin flip &nbsp;→&nbsp; ' + F('1/2', '1/2') + ' = ' + G('1')],
+        ['t', [['(a) ' + BK, '1', '4', '4', 4], ['(b) ' + WH, '1', '1/4', '1/4', 7, 0, 1]]],
+        ['l', 10, '(a) odds 4 : 1 → P(C) = ' + F('4', '4 + 1') + ' = ' + C('4/5') + ' &nbsp;&nbsp; (b) odds 1 : 4 → P(C) = ' + F('1', '1 + 4') + ' = ' + C('1/5')]
+      ],
+      caps: ['Likelihood ratios first, then the table.',
+        '<b>Black.</b> Bag C gives black 4/5 of the time, Bag D 1/5.',
+        '<b>White.</b> The other way around: 1/4, which favors Bag D.',
+        '<b>Prior.</b> A coin picks the bag, so the stories start even.',
+        '<b>(a) Prior.</b> 1.', '<b>(a) Likelihood ratio.</b> Black: 4.', '<b>(a) Posterior.</b> 1 × 4 = <b>4</b>.',
+        '<b>(b) Prior.</b> A different game, so start fresh at 1. Nothing carries down.', '<b>(b) Likelihood ratio.</b> White: 1/4.', '<b>(b) Posterior.</b> 1 × 1/4 = <b>1/4</b>.',
+        '<b>Convert.</b> 4 : 1 is 4/5. Odds of 1/4 are 1 : 4, which is 1/5, not 1/4.'] },
+
+    { title: 'Three Blacks in a Row', tag: 'Clue after clue',
+      stmt: 'Bags A and B again: Bag A has <b>3 black, 1 white</b>, Bag B has <b>1 black, 3 white</b>. A coin flip picks one. You draw <b>three blacks in a row</b>, putting each one back. What\'s P(Bag A)?',
+      items: [
+        ['l', 1, 'likelihood ratio for ' + BK + ': &nbsp;' + F('3/4', '1/4') + ' = ' + L('3') + ' &nbsp;&nbsp; prior: coin flip → ' + G('1')],
+        ['t', [[BK, '1', '3', '3', 2], [BK, '3', '3', '9', 5, 1], [BK, '9', '3', '27', 8, 1]]],
+        ['l', 11, 'odds 27 : 1 → P(A) = ' + F('27', '27 + 1') + ' = ' + C('27/28')]
+      ],
+      caps: ['Three clues, three rows.',
+        '<b>Likelihoods first.</b> Every black multiplies the odds by 3. The coin makes the prior 1.',
+        '<b>Row 1 · Prior.</b> 1.', '<b>Likelihood ratio.</b> Black: 3.', '<b>Posterior.</b> 1 × 3 = <b>3</b>.',
+        '<b>Row 2 · Prior.</b> Last row\'s posterior, <b>3</b>, carries down.', '<b>Likelihood ratio.</b> Black: 3.', '<b>Posterior.</b> 3 × 3 = <b>9</b>.',
+        '<b>Row 3 · Prior.</b> <b>9</b> carries down.', '<b>Likelihood ratio.</b> Black: 3.', '<b>Posterior.</b> 9 × 3 = <b>27</b>.',
+        '<b>Convert.</b> 27 : 1 is 27/28, about 96%.'] },
+
+    { title: 'Six Draws', tag: 'Clue after clue, both directions',
+      stmt: 'Bags A and B, coin-flip choice, putting each marble back. Six draws: <b>black, white, white, black, white, white</b>. What\'s P(Bag A)?',
+      items: [
+        ['l', 1, 'likelihood ratios: &nbsp;' + BK + ' ' + L('3') + ', &nbsp;' + WH + ' ' + L('1/3') + ' &nbsp;&nbsp; prior: coin flip → ' + G('1')],
+        ['t', [[BK, '1', '3', '3', 2], [WH, '3', '1/3', '1', 5, 1], [WH, '1', '1/3', '1/3', 8, 1], [BK, '1/3', '3', '1', 11, 1], [WH, '1', '1/3', '1/3', 14, 1], [WH, '1/3', '1/3', '1/9', 17, 1]]],
+        ['l', 20, 'odds 1/9 = 1 : 9 → P(A) = ' + F('1', '1 + 9') + ' = ' + C('1/10') + '<span class="aside">2 blacks cancel 2 whites; 2 whites left over</span>']
+      ],
+      caps: ['Six clues, six rows. Each posterior carries down.',
+        '<b>Likelihoods first.</b> Black multiplies by 3, white by 1/3. Prior is 1.',
+        '<b>Row 1 · Prior.</b> 1.', '<b>Likelihood ratio.</b> Black: 3.', '<b>Posterior.</b> <b>3</b>.',
+        '<b>Row 2 · Prior.</b> 3 carries down.', '<b>Likelihood ratio.</b> White: 1/3.', '<b>Posterior.</b> 3 × 1/3 = <b>1</b>.',
+        '<b>Row 3 · Prior.</b> 1.', '<b>Likelihood ratio.</b> White: 1/3.', '<b>Posterior.</b> <b>1/3</b>. Now Bag B is ahead.',
+        '<b>Row 4 · Prior.</b> 1/3.', '<b>Likelihood ratio.</b> Black: 3.', '<b>Posterior.</b> 1/3 × 3 = <b>1</b>. Even again.',
+        '<b>Row 5 · Prior.</b> 1.', '<b>Likelihood ratio.</b> White: 1/3.', '<b>Posterior.</b> <b>1/3</b>.',
+        '<b>Row 6 · Prior.</b> 1/3.', '<b>Likelihood ratio.</b> White: 1/3.', '<b>Posterior.</b> 1/3 × 1/3 = <b>1/9</b>.',
+        '<b>Convert.</b> 1/9 is 1 : 9, so P(A) = 1/10. Shortcut: each black cancels a white, leaving two whites: 1/3 × 1/3 = 1/9.'] },
+
+    { title: 'Bags E and F', tag: 'When the evidence says nothing',
+      stmt: 'Bag E has <b>2 black and 2 white</b>. Bag F has <b>1 black and 1 white</b>. A coin flip picks one. You draw <b>black</b>. What\'s P(Bag E)? What does that tell you about this kind of evidence?',
+      items: [
+        ['l', 1, 'likelihood ratio for ' + BK + ': &nbsp;' + F('P(black | E)', 'P(black | F)') + ' = ' + F('2/4', '1/2') + ' = ' + L('1')],
+        ['l', 2, 'prior: coin flip → ' + G('1')],
+        ['t', [[BK, '1', '1', '1', 3]]],
+        ['l', 6, 'odds 1 : 1 → P(E) = ' + C('1/2') + '<span class="aside">unchanged</span>'],
+        ['l', 7, G('a likelihood ratio of 1 changes nothing')]
+      ],
+      caps: ['Different bags, but look at their mix.',
+        '<b>Likelihoods first.</b> Both bags are half black, so black is equally likely from either: the ratio is 1.',
+        '<b>Prior.</b> A coin flip: 1.',
+        '<b>Prior.</b> 1.', '<b>Likelihood ratio.</b> 1.', '<b>Posterior.</b> 1 × 1 = <b>1</b>.',
+        '<b>Convert.</b> Still 1/2, exactly where we started.',
+        '<b>The lesson.</b> Evidence that both stories expect equally tells you nothing, no matter how many marbles are in the bags.'] },
+
+    { title: 'One Bag A, Two Bag Bs', tag: 'Uneven prior',
+      stmt: 'A box holds <b>1 Bag A and 2 Bag Bs</b> (Bag A: 3 black, 1 white; Bag B: 1 black, 3 white). A bag is grabbed at random and you draw <b>black</b>. What\'s P(Bag A)?',
+      items: [
+        ['l', 1, 'likelihood ratio for ' + BK + ': &nbsp;' + F('3/4', '1/4') + ' = ' + L('3')],
+        ['l', 2, 'prior: P(A) = ' + F('1', '3') + ' → odds = ' + F('1/3', '2/3') + ' = ' + G('1/2') + '<span class="aside">1 : 2</span>'],
+        ['t', [[BK, '1/2', '3', '3/2', 3]]],
+        ['l', 6, 'odds 3/2 = 3 : 2 → P(A) = ' + F('3', '3 + 2') + ' = ' + C('3/5')]
+      ],
+      caps: ['Same bags as always; the box changes the prior.',
+        '<b>Likelihoods first.</b> Black is still worth 3.',
+        '<b>Prior.</b> 1 bag in 3 is Bag A, so the odds are 1 : 2, or 1/2 as one number.',
+        '<b>Prior.</b> 1/2.', '<b>Likelihood ratio.</b> Black: 3.', '<b>Posterior.</b> 1/2 × 3 = <b>3/2</b>.',
+        '<b>Convert.</b> 3/2 means 3 : 2, so P(A) = 3/5.'] },
+
+    { title: 'One Bag A, Eight Bag Bs', tag: 'How much evidence does it take?',
+      stmt: 'A box holds <b>1 Bag A and 8 Bag Bs</b>. A bag is grabbed at random. How many <b>black marbles in a row</b> (putting each back) before Bag A is <b>more likely than not</b>?',
+      items: [
+        ['l', 1, 'likelihood ratio for ' + BK + ': ' + L('3') + ' &nbsp;&nbsp; prior: ' + F('1/9', '8/9') + ' = ' + G('1/8')],
+        ['l', 2, '"more likely than not" &nbsp;means&nbsp; odds bigger than 1'],
+        ['t', [[BK, '1/8', '3', '3/8', 3], [BK, '3/8', '3', '9/8', 6, 1]]],
+        ['l', 9, '3/8 < 1: still behind. &nbsp;&nbsp;9/8 > 1: ahead! &nbsp;→ &nbsp;' + C('two blacks')],
+        ['l', 9, 'odds 9 : 8 → P(A) = ' + F('9', '9 + 8') + ' = 9/17', 'ind']
+      ],
+      caps: ['This time keep adding rows until the odds pass 1.',
+        '<b>Likelihoods first.</b> Black is worth 3. 1 bag in 9 is Bag A, so the prior odds are 1 : 8.',
+        '<b>The target.</b> More likely than not means P above 1/2, which means odds above 1.',
+        '<b>Row 1 · Prior.</b> 1/8.', '<b>Likelihood ratio.</b> 3.', '<b>Posterior.</b> 1/8 × 3 = <b>3/8</b>. Still below 1.',
+        '<b>Row 2 · Prior.</b> 3/8 carries down.', '<b>Likelihood ratio.</b> 3.', '<b>Posterior.</b> 3/8 × 3 = <b>9/8</b>. Above 1!',
+        '<b>Answer.</b> Two blacks. After two, P(A) = 9/17, just over a half.'] },
+
+    { title: 'A Test, Both Results', tag: 'Two likelihood ratios',
+      stmt: 'A test is positive for <b>80%</b> of people who have a condition and for <b>10%</b> of people who don\'t. <b>1 in 5</b> people tested have it. (a) Someone tests <b>positive</b>. What\'s the probability they have it? (b) Someone else tests <b>negative</b>. Now?',
+      items: [
+        ['l', 1, 'likelihood ratio for +: &nbsp;' + F('0.8', '0.1') + ' = ' + L('8')],
+        ['l', 2, 'for −: &nbsp;' + F('P(− | has it)', 'P(− | doesn\'t)') + ' = ' + F('0.2', '0.9') + ' = ' + L('2/9')],
+        ['l', 3, 'prior: ' + F('1/5', '4/5') + ' = ' + G('1/4')],
+        ['t', [['(a) +', '1/4', '8', '2', 4], ['(b) −', '1/4', '2/9', '2/36 = 1/18', 7, 0, 1]]],
+        ['l', 10, '(a) odds 2 : 1 → ' + C('2/3') + ' &nbsp;&nbsp; (b) odds 1 : 18 → ' + F('1', '1 + 18') + ' = ' + C('1/19')]
+      ],
+      caps: ['Every test has two likelihood ratios, one for each result.',
+        '<b>Positive.</b> 80% against 10%: 8.',
+        '<b>Negative.</b> People with it test negative 20% of the time (100% − 80%); people without it, 90%. The ratio is 2/9.',
+        '<b>Prior.</b> 1 in 5 has it: 1 for every 4 who don\'t.',
+        '<b>(a) Prior.</b> 1/4.', '<b>Likelihood ratio.</b> Positive: 8.', '<b>Posterior.</b> 1/4 × 8 = <b>2</b>.',
+        '<b>(b) Prior.</b> A different person: start fresh at 1/4.', '<b>Likelihood ratio.</b> Negative: 2/9.', '<b>Posterior.</b> 1/4 × 2/9 = 2/36 = <b>1/18</b>.',
+        '<b>Convert.</b> A positive means 2/3. A negative drops it to 1/19, about 5%.'] },
+
+    { title: 'Working Backward', tag: 'Solve for the prior',
+      stmt: 'A positive on the test from deck 14\'s Problem 7 has a likelihood ratio of <b>18</b>. How common would the condition have to be for a positive result to mean <b>exactly a coin flip, 1/2</b>?',
+      items: [
+        ['l', 1, 'want: &nbsp;P = 1/2 after a positive &nbsp;→&nbsp; posterior odds = ' + G('1')],
+        ['t', [['+', '?', '18', '1', 2]]],
+        ['l', 5, 'prior odds × 18 = 1 &nbsp;→&nbsp; prior odds = ' + G('1/18') + '<span class="aside">1 : 18</span>'],
+        ['l', 6, 'back to probability: &nbsp;P = ' + F('1', '1 + 18') + ' = ' + C('1/19') + '<span class="aside">about 1 person in 19</span>']
+      ],
+      caps: ['Same table, but this time we know the bottom-right corner and want the prior.',
+        '<b>Start from the answer.</b> A coin flip is odds 1 : 1, so the posterior odds must be 1.',
+        '<b>Prior.</b> Unknown.', '<b>Likelihood ratio.</b> 18.', '<b>Posterior.</b> We want 1.',
+        '<b>Solve.</b> Something times 18 is 1, so the prior odds are 1/18.',
+        '<b>Convert.</b> Prior odds 1 : 18 mean 1 person in 19 has the condition. Any rarer and a positive means less than a coin flip.'] }
+  ];
+
+  let pi = 0, step = 0, glow = {};
+  P.forEach((p, i) => {
+    const b = document.createElement('button'); b.className = 'tab'; b.textContent = (i + 1) + '. ' + p.title;
+    b.onclick = () => load(i, 0); $('tabs').appendChild(b);
+  });
+  const maxStep = p => Math.max(...p.items.flatMap(it => it[0] === 'l' ? [it[1]] : it[1].map(r => r[4] + 2)));
+  function render(p) {
+    glow = {};
+    let h = '<div class="empty" id="empty">Work it out on paper, then reveal the board.</div>';
+    p.items.forEach(it => {
+      if (it[0] === 'l') { h += `<div class="bl rv ${it[3] || ''}" data-s="${it[1]}">${it[2]}</div>`; return; }
+      const rows = it[1];
+      h += `<table class="ct"><tr class="rv" data-s="${rows[0][4]}"><th></th><th>prior odds</th><th>× likelihood ratio</th><th>= posterior odds</th></tr>`;
+      rows.forEach((r, i) => {
+        const [lab, pr, lr, po, k, carry, gap] = r;
+        h += `<tr${gap ? ' class="gap"' : ''}><td class="ev rv" data-s="${k}">${lab}</td>` +
+          `<td class="pr rv" data-s="${k}"><span id="p${k}">${pr}</span></td>` +
+          `<td class="lr rv" data-s="${k + 1}"><span>${lr}</span></td>` +
+          `<td class="po rv" data-s="${k + 2}"><span id="q${k}">${po}</span></td></tr>`;
+        if (carry) glow[k] = ['q' + rows[i - 1][4], 'p' + k];
+        glow[k + 2] = ['q' + k];
+      });
+      h += '</table>';
+    });
+    $('board').innerHTML = h;
+  }
+  function load(i, s) {
+    pi = i; const p = P[i];
+    [...$('tabs').children].forEach((b, j) => b.classList.toggle('on', j === i));
+    $('pcard').innerHTML = `<div class="pnum">Problem ${i + 1} of ${P.length}</div><h1>${p.title}</h1><span class="tag">${p.tag}</span>
+      <p class="stmt">${p.stmt}</p><div class="try"><b>Try it on paper first.</b> Likelihood ratios, then the table: prior × likelihood ratio = posterior. Then click <b>Next step</b>.</div>`;
+    $('pcard').style.animation = 'none'; void $('pcard').offsetWidth; $('pcard').style.animation = '';
+    render(p); setStep(s);
+    history.replaceState(null, '', '#p' + (i + 1));
+  }
+  function setStep(s) {
+    step = s; const p = P[pi], M = maxStep(p);
+    document.querySelectorAll('#board [data-s]').forEach(el => el.classList.toggle('on', +el.dataset.s <= s));
+    document.querySelectorAll('#board .glow').forEach(el => el.classList.remove('glow'));
+    (glow[s] || []).forEach(id => { const el = $(id); if (el) el.classList.add('glow'); });
+    $('empty').style.display = s ? 'none' : '';
+    $('cap').innerHTML = p.caps[s] || '';
+    $('prog').textContent = `Problem ${pi + 1} · step ${s} of ${M}`;
+    $('backBtn').disabled = pi === 0 && s === 0;
+    const last = s === M;
+    $('nextBtn').textContent = last ? (pi < P.length - 1 ? 'Next problem →' : 'Done') : 'Next step →';
+    $('nextBtn').disabled = last && pi === P.length - 1;
+  }
+  function next() { if (step < maxStep(P[pi])) return setStep(step + 1); if (pi < P.length - 1) load(pi + 1, 0); }
+  function back() { if (step > 0) return setStep(step - 1); if (pi > 0) load(pi - 1, maxStep(P[pi - 1])); }
+  $('nextBtn').onclick = next; $('backBtn').onclick = back;
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); back(); }
+  });
+  const m = location.hash.match(/^#p(\d+)$/);
+  load(m ? Math.min(P.length, Math.max(1, +m[1])) - 1 : 0, 0);
+})();
+</script>
+</body>
+</html>
